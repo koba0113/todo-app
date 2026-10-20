@@ -1,10 +1,9 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <title>タスク一覧</title>
-</head>
-<body>
-    <h1>今日は何をする？</h1>
-</body>
-</html>
+@extends('layouts.app')
+
+@section('title', 'タスク一覧')
+
+@section('content')
+    <h1 class="page-title">今日は何をする？</h1>
+
+    <p class="empty">ここにタスクの一覧が並ぶ予定です。</p>
+@endsection
