@@ -5,10 +5,7 @@
 @section('content')
     <h1 class="page-title">今日は何をする？</h1>
 
-<<<<<<< HEAD
-    <p class="empty">ここにタスクの一覧が並ぶ予定です。</p>
-@endsection
-=======
+
     {{-- 追加フォーム --}}
     <div class="card">
         <form action="{{ route('tasks.store') }}" method="post">
@@ -84,4 +81,4 @@
         </table>
     @endif
 @endsection
->>>>>>> upstream/solution
+
