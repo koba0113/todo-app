@@ -7,39 +7,33 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TaskRequest;
 use App\Models\Task;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class TaskController extends Controller
 {
-    /**
+        /**
      * GET /tasks  一覧表示
      */
-    public function index(): View
+    public function index()
     {
-        $tasks = Task::where('status', false)
-            ->orderBy('created_at', 'desc')
-            ->get();
+        $tasks = Task::orderBy('created_at', 'asc')->get();
 
-        $doneTasks = Task::where('status', true)
-            ->orderBy('updated_at', 'desc')
-            ->get();
-
-        return view('tasks.index', compact('tasks', 'doneTasks'));
+        return view('tasks.index', compact('tasks'));
     }
+
 
     /**
      * POST /tasks  新規登録
      */
-    public function store(TaskRequest $request): RedirectResponse
+    public function store(Request $request)
     {
         Task::create([
-            'name'   => $request->validated('name'),
-            'status' => false,
-        ]);
+    'name'   => $request->input('name'),
+    'status' => true, // ← ここを true に変更
+]);
 
-        return redirect()
-            ->route('tasks.index')
-            ->with('message', 'タスクを追加しました。');
+        return redirect()->route('tasks.index');
     }
 
     /**

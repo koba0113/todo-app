@@ -10,11 +10,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return redirect()->route('tasks.index');
+    return view('welcome');
 });
 
 Route::resource('tasks', TaskController::class)
-    ->only(['index', 'store', 'edit', 'update', 'destroy']);
-
-Route::patch('/tasks/{task}/complete', [TaskController::class, 'complete'])
-    ->name('tasks.complete');
+    ->only(['index', 'store']);
