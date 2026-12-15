@@ -10,8 +10,23 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('tasks.index');
 });
 
 Route::resource('tasks', TaskController::class)
-    ->only(['index', 'store']);
+    ->except(['show']);
+
+Route::patch('/tasks/{task}/complete', [TaskController::class, 'complete'])
+    ->name('tasks.complete');
+
+Route::patch('/tasks/{id}/undo', [TaskController::class, 'undo'])
+    ->name('tasks.undo'); 
+    
+Route::resource('tasks', TaskController::class)
+    ->only(['index', 'store', 'edit', 'update', 'destroy']);
+
+Route::delete('/tasks/completed/all', [TaskController::class, 'destroyCompleted'])
+    ->name('tasks.destroyCompleted');
+
+Route::patch('/tasks/{task}/undo', [TaskController::class, 'undo'])
+    ->name('tasks.undo');

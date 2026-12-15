@@ -13,13 +13,31 @@ use Illuminate\View\View;
 class TaskController extends Controller
 {
         /**
+     * バリデーションルールとエラーメッセージ（追加・編集で共通）
+     */
+    private array $rules = [
+        'name' => 'required|max:100',
+    ];
+
+    private array $messages = [
+        'name.required' => 'タスク名を入力してください。',
+        'name.max'      => 'タスク名は100文字以内で入力してください。',
+    ];
+    
+        /**
      * GET /tasks  一覧表示
      */
-    public function index()
+        public function index()
     {
-        $tasks = Task::orderBy('created_at', 'asc')->get();
+        $tasks = Task::where('status', false)
+            ->orderBy('created_at', 'desc')
+            ->get();
 
-        return view('tasks.index', compact('tasks'));
+        $doneTasks = Task::where('status', true)
+            ->orderBy('updated_at', 'desc')
+            ->get();
+
+        return view('tasks.index', compact('tasks', 'doneTasks'));
     }
 
 
@@ -28,12 +46,24 @@ class TaskController extends Controller
      */
     public function store(Request $request)
     {
-        Task::create([
-    'name'   => $request->input('name'),
-    'status' => true, // ← ここを true に変更
-]);
+               $validated = $request->validate([
+            'name' => 'required|min:3|max:100|unique:tasks,name',
+        ], [
+            'name.required' => 'タスク名を入力してください。',
+            'name.min'      => 'タスク名は3文字以上で入力してください。',
+            'name.max'      => 'タスク名は100文字以内で入力してください。',
+            'name.unique'   => 'そのタスクはすでに登録されています。',
+        ]);
 
-        return redirect()->route('tasks.index');
+        Task::create([
+            'name'   => $validated['name'],
+            'status' => false,
+        ]);
+
+         return redirect()
+            ->route('tasks.index')
+            ->with('message', 'タスクを削除しました。')
+            ->with('type', 'danger');
     }
 
     /**
@@ -45,16 +75,24 @@ class TaskController extends Controller
     }
 
     /**
-     * PUT /tasks/{task}  編集内容の保存
+     * PUT /tasks/{id}  編集内容の保存
      */
-    public function update(TaskRequest $request, Task $task): RedirectResponse
+    public function update(Request $request, $id)
     {
-        $task->name = $request->validated('name');
+        $validated = $request->validate([
+            'name' => 'required|max:100',
+        ], [
+            'name.required' => 'タスク名を入力してください。',
+            'name.max'      => 'タスク名は100文字以内で入力してください。',
+        ]);
+
+        $task = Task::findOrFail($id);
+        $task->name = $validated['name'];
         $task->save();
 
         return redirect()
-            ->route('tasks.index')
-            ->with('message', 'タスクを更新しました。');
+        ->route('tasks.index')
+        ->with('message', 'タスクを更新しました。');
     }
 
     /**
@@ -66,19 +104,43 @@ class TaskController extends Controller
         $task->save();
 
         return redirect()
-            ->route('tasks.index')
-            ->with('message', 'タスクを完了にしました。');
+        ->route('tasks.index')
+        ->with('message', 'タスクを完了にしました。');
     }
 
+    
     /**
-     * DELETE /tasks/{task}  削除
+     * DELETE /tasks/{id}  削除
      */
-    public function destroy(Task $task): RedirectResponse
+    public function destroy($id)
     {
+        $task = Task::findOrFail($id);
         $task->delete();
 
         return redirect()
+        ->route('tasks.index')
+        ->with('message', 'タスクを削除しました。');
+    }
+
+        /**
+     * PATCH /tasks/{id}/undo  未完了に戻す
+     */
+    public function undo($id)
+    {
+        $task = Task::find($id);
+        $task->status = false;
+        $task->save();
+
+        return redirect()
             ->route('tasks.index')
-            ->with('message', 'タスクを削除しました。');
+            ->with('message', 'タスクを未完了に戻しました。');
+    }
+    public function destroyCompleted()
+    {
+    $count = Task::deleteCompleted();
+
+    return redirect()
+        ->route('tasks.index')
+        ->with('message', "完了済みタスクを {$count} 件削除しました。");
     }
 }

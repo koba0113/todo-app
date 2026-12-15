@@ -7,6 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Task extends Model
 {
+    public static function deleteCompleted()
+{
+    return static::where('status', true)->delete();
+}
     use HasFactory;
 
     /**
